@@ -3,14 +3,9 @@ from fastapi import FastAPI
 app = FastAPI()
 
 @app.get("/users")
-def get_user(name: str=None):
-    return {"Name": name}
+def get_user(name:str):
+    return {"name": name}
 
-@app.get("/products")
-def get_product(limit: int = 10):
-    return {"limit": limit}
-
-@app.get("/items")
-def get_items(name: str = None, price: int = 0):
-    return {"name": name, "price": price}
-
+@app.post("/create-user")
+def create_user(name: str, age: int):
+    return {"name": name, "age": age}
