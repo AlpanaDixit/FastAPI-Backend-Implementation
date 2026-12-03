@@ -6,11 +6,11 @@ app = FastAPI()
 class User(BaseModel):
     name: str
     age: int
+    email: str
 
-@app.post("/create-user")
-def create_user(user:User):
+@app.post('/create_user')
+def create_user(user: User):
     return {
-        "message": "User is created",
+        "message": "user is created",
         "data": user
     }
-
