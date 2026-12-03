@@ -3,18 +3,25 @@ from pydantic import BaseModel
 
 app = FastAPI()
 
-class Address(BaseModel):
-    city: str
-    pincode: int
+todos = []
 
-class User(BaseModel):
-    name: str
-    age: int
-    address: Address
+class Todo(BaseModel):
+    id:int
+    title:str
+    completed:bool
 
-@app.post('/create_user')
-def create_user(user: User):
+@app.post('/create_todo')
+def create_todo(todo: Todo):
+    todos.append(todo)
     return {
-        "message": "user is created",
-        "data": user
+        "message": "User is created",
+        "data": todo
     }
+
+@app.get('/todo_list')
+def get_todo_list():
+    return todos
+
+@app.get("/todo/{id:int}")
+def get_todo(id):
+    return todos[id]
