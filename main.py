@@ -10,7 +10,7 @@ class Todo(BaseModel):
     title:str
     completed:bool
 
-@app.post('/create_todo')
+@app.post('/todos')
 def create_todo(todo: Todo):
     todos.append(todo)
     return {
@@ -18,10 +18,14 @@ def create_todo(todo: Todo):
         "data": todo
     }
 
-@app.get('/todo_list')
+@app.get('/todos')
 def get_todo_list():
     return todos
 
-@app.get("/todo/{id:int}")
-def get_todo(id):
-    return todos[id]
+@app.get("/todo/{todo_id}")
+def get_todo(todo_id:int):
+    # return todos[id]
+    for todo in todos:
+        if todo.id == todo_id:
+            return todo
+    return {"error":"todo not found"}
