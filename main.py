@@ -39,4 +39,12 @@ def update_todo(todo_id:int, updated_todo:Todo):
                 "message": "Updated TODO",
                 "data": updated_todo
             }
-    return {"error": "todos not found"}
+    return {"error": "todo not found"}
+
+@app.delete("/todos/{todo_id}")
+def delete_todo(todo_id:int):
+    for index, todo in enumerate(todos):
+        if todo.id == todo_id:
+            todos.pop(index)
+            return {"message": "todo is deleted"}
+    return {"error": "todo not found"}
