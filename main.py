@@ -1,22 +1,21 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, status
 from pydantic import BaseModel
 
 app = FastAPI()
 
-class UserModel(BaseModel):
-    name:str
-    age:int
-    password:str
+@app.post("/create_user", status_code= status.HTTP_201_CREATED)
+def create_user():
+    return{
+        "message": "User Created"
+    }
 
-class UserResponseModel(BaseModel):
-    name:str
-    age:int
-
-@app.get("/user", response_model=UserResponseModel)
+@app.get("/user")
 def get_user():
-    
-    return    {
-            "name" :"Alpana ",
-            "age": 29,
-            "password": "123456"
+    return {
+        "status":"success",
+        "message":"User Fetched",
+        "data":{
+            "name":"Alpana",
+            "age":28
         }
+    }
