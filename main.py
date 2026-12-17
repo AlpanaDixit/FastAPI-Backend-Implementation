@@ -1,31 +1,33 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, status, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
 
-users = []
+@app.post("/create_user", status_code= status.HTTP_201_CREATED)
+def create_user():
+    return{
+        "message": "User Created"
+    }
 
-class User(BaseModel):
-    name:str
-    age:int
-
-@app.post("/users")
-def create_user(user:User):
-    users.append(user)
+@app.get("/user")
+def get_users():
     return {
-        "message": "User is created",
-        "data": user
+        "status":"success",
+        "message":"User Fetched",
+        "data":{
+            "name":"Alpana",
+            "age":28
         }
+    }
 
-
-@app.put("/users/{user_id}")
-def updated_user(user_id:int, user:User, notify:bool=False):
-    if user_id<len(users):
-        users[user_id] = user
-
-        return {
-            "message": "User Updated",
-            "notify":notify,
-            "data": user
-        }
-    return {"error":"No user found"}
+@app.get("/users/{user_id}")
+def get_user(user_id:int):
+    if user_id != 1:
+        raise HTTPException(
+            status_code = 404,
+            detail= "User Not found" 
+        )
+    return{
+        "id":1,
+        "name":"Alpana"
+    }
