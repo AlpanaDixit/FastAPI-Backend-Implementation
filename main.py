@@ -1,4 +1,4 @@
-from fastapi import FastAPI, status
+from fastapi import FastAPI, status, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -10,7 +10,7 @@ def create_user():
     }
 
 @app.get("/user")
-def get_user():
+def get_users():
     return {
         "status":"success",
         "message":"User Fetched",
@@ -18,4 +18,16 @@ def get_user():
             "name":"Alpana",
             "age":28
         }
+    }
+
+@app.get("/users/{user_id}")
+def get_user(user_id:int):
+    if user_id != 1:
+        raise HTTPException(
+            status_code = 404,
+            detail= "User Not found" 
+        )
+    return{
+        "id":1,
+        "name":"Alpana"
     }
