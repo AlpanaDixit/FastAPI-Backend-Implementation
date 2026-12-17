@@ -3,29 +3,20 @@ from pydantic import BaseModel
 
 app = FastAPI()
 
-users = []
+class UserModel(BaseModel):
+    name:str
+    age:int
+    password:str
 
-class User(BaseModel):
+class UserResponseModel(BaseModel):
     name:str
     age:int
 
-@app.post("/users")
-def create_user(user:User):
-    users.append(user)
-    return {
-        "message": "User is created",
-        "data": user
+@app.get("/user", response_model=UserResponseModel)
+def get_user():
+    
+    return    {
+            "name" :"Alpana ",
+            "age": 29,
+            "password": "123456"
         }
-
-
-@app.put("/users/{user_id}")
-def updated_user(user_id:int, user:User, notify:bool=False):
-    if user_id<len(users):
-        users[user_id] = user
-
-        return {
-            "message": "User Updated",
-            "notify":notify,
-            "data": user
-        }
-    return {"error":"No user found"}
