@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Header, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -11,6 +11,26 @@ app = FastAPI()
 # @app.get("/home")
 # def home(data = Depends(common_logic)):
 #     return data
+
+def verify_token(token: str = Header(None)):
+    if token != "mysecretetoken":
+        raise HTTPException(
+            status_code= 401,
+            detail="Unauthorized"
+        )
+    return{
+        "user":"Authorized User"
+    }
+
+@app.get("/secure_data")
+def secure_data(user = Depends(verify_token)):
+    return {
+        "message": "secured data accessed",
+        "user": user
+    }
+
+
+
 
 def get_current_user():
     return{
