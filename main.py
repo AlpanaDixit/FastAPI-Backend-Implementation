@@ -1,46 +1,15 @@
-from fastapi import FastAPI, Depends, Header, HTTPException
+from fastapi import FastAPI, Request
 from pydantic import BaseModel
 
 app = FastAPI()
 
-# def common_logic():
-#     return {
-#         "message": "Common logic executed"
-#     }
+@app.middleware("http")
+async def my_middleware(request: Request, call_next):
+    print("Request Received")
 
-# @app.get("/home")
-# def home(data = Depends(common_logic)):
-#     return data
+    response = await call_next(request)
 
-def verify_token(token: str = Header(None)):
-    if token != "mysecretetoken":
-        raise HTTPException(
-            status_code= 401,
-            detail="Unauthorized"
-        )
-    return{
-        "user":"Authorized User"
-    }
+    print ("Response Sent")
 
-@app.get("/secure_data")
-def secure_data(user = Depends(verify_token)):
-    return {
-        "message": "secured data accessed",
-        "user": user
-    }
+    return response
 
-
-
-
-def get_current_user():
-    return{
-        "name":"Alpana"
-    }
-
-@app.get("/profile")
-def get_profile(user = Depends(get_current_user)):
-    return user
-
-@app.get("/dashboard")
-def get_dashboard(user = Depends(get_current_user)):
-    return user
