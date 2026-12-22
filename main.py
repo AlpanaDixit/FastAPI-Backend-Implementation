@@ -1,28 +1,40 @@
-from fastapi import FastAPI, Request
-from pydantic import BaseModel
-import time
+from sqlalchemy import create_engine, Column, Integer, String, Boolean
+from sqlalchemy.orm import sessionmaker, declarative_base, Session
+from fastapi import FastAPI, Depends
 
 app = FastAPI()
 
-@app.middleware("http")
-async def log_middleware(request: Request, call_next):
-    start_time = time.time()
+DATABASE_URL = "sqlite:///./test.db"
 
-    responce = await call_next(request)
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={"check_same_thread":False}
+)
 
-    process_time = time.time() - start_time
+sessionLocal = sessionmaker(bind=engine)
 
-    print(f"Path:{request.url.path} | Time: {process_time}")
+Base = declarative_base()
 
-    return responce
+class Todo(Base):
 
-# @app.middleware("http")
-# async def my_middleware(request: Request, call_next):
-#     print("Request Received")
+    __tablename__ = 'todos'
 
-#     response = await call_next(request)
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String)
+    complted = Column(Boolean)
 
-#     print ("Response Sent")
+Base.metadata.create_all(bind=engine)
 
-#     return response
 
+def get_db():
+    db = sessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+@app.get("/")
+def home(db: Session = Depends(get_db)):
+    return {
+        "message": "DB connected fine"
+    }
