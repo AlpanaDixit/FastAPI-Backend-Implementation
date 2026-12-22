@@ -1,26 +1,40 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
-import sqlite3
+from sqlalchemy import create_engine, Column, Integer, String, Boolean
+from sqlalchemy.orm import sessionmaker, declarative_base, Session
+from fastapi import FastAPI, Depends
 
 app = FastAPI()
 
-conn = sqlite3.connect("test.db", check_same_thread=False)
+DATABASE_URL = "sqlite:///./test.db"
 
-cursor = conn.cursor()
-
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS todos(
-    id INTEGER PRIMARY KEY,
-    title TEXT,
-    completed TEXT
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={"check_same_thread":False}
 )
-    """)
 
-conn.commit()
+sessionLocal = sessionmaker(bind=engine)
+
+Base = declarative_base()
+
+class Todo(Base):
+
+    __tablename__ = 'todos'
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String)
+    complted = Column(Boolean)
+
+Base.metadata.create_all(bind=engine)
+
+
+def get_db():
+    db = sessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 @app.get("/")
-def home():
-    return{
-        "message": "SQLite connected fine"
+def home(db: Session = Depends(get_db)):
+    return {
+        "message": "DB connected fine"
     }
-
