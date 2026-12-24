@@ -33,8 +33,25 @@ def get_db():
     finally:
         db.close()
 
-@app.get("/")
-def home(db: Session = Depends(get_db)):
-    return {
-        "message": "DB connected fine"
+# Create API
+@app.post("/todos")
+def create_todo(title:str, db: Session = Depends(get_db)):
+    todo =  Todo(title=title,complted = False)
+    db.add(todo)
+    db.commit()
+    db.refresh(todo)
+    return{
+        "message":"Todo Created",
+        "data":todo
+    }
+
+
+# Read all data
+@app.get("/todos")
+def get_todos(db: Session = Depends(get_db)):
+    todos = db.query(Todo).all()
+
+    return{
+        "Total": len(todos),
+        "data": todos
     }
