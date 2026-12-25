@@ -55,3 +55,4 @@ def get_todos(db: Session = Depends(get_db)):
         "Total": len(todos),
         "data": todos
     }
+
