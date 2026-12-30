@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine, Column, Integer, String, Boolean
 from sqlalchemy.orm import sessionmaker, declarative_base, Session
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 
 app = FastAPI()
 
@@ -56,3 +56,30 @@ def get_todos(db: Session = Depends(get_db)):
         "data": todos
     }
 
+
+#  Read by ID
+@app.get("/todos/{todo_id}")
+def get_todo(todo_id = int, db: Session = Depends(get_db)):
+    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+
+    if not todo:
+        raise HTTPException(status_code=404, detail="Todo not found")
+    return todo
+
+# Update
+@app.put("/todos/{todo_id}")
+def update_todo(todo_id = int, title = str , db: Session = Depends(get_db)):
+    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+
+    if not todo:
+        raise HTTPException(status_code=404, detail="Todo not found")
+
+    todo.title = title
+
+    db.commit()
+    db.refresh(todo)
+
+    return{
+        "message": "Todo update",
+        "data": todo
+    }
